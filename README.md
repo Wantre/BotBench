@@ -91,6 +91,7 @@ Lancer.bat    lancement
 
 ## Licences et mentions
 
+- Code de BotBench (application, interface, mod compagnon, scripts) : **licence MIT**, © 2026 Wantre (voir [`LICENSE`](LICENSE)).
 - Polices : **Bricolage Grotesque** et **JetBrains Mono**, SIL Open Font License 1.1 (`ui/fonts/OFL-*.txt`).
 - Logo, icônes et illustrations : créés pour BotBench (voir `branding/README-branding.md`).
 - **Aucun asset Mojang** n'est inclus dans ce dépôt ni dans l'exe : le jeu, ses bibliothèques et ses assets sont téléchargés par l'utilisateur depuis les serveurs officiels au moment de la préparation d'un profil.
