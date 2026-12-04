@@ -1,0 +1,33 @@
+# Compilation
+bin/
+obj/
+publish/
+*.exe
+companion/.gradle/
+companion/build/
+companion/run/
+companion/botbench-companion.jar
+
+# Données locales de BotBench (comptes, profils, mods, versions, journaux)
+BotBench.json
+BotBench-data/
+running.json
+*.log
+
+# Sauvegardes et tests locaux
+.ui_backup/
+.backup_claude/
+test_captures/
+tools/
+.test_server_cmd_pid.txt
+_maj.zip
+*.zip
+
+# Divers
+.vs/
+.vscode/
+*.user
+__pycache__/
+node_modules/
+Thumbs.db
+desktop.ini

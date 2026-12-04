@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "botbench_companion",
+  "version": "${version}",
+  "name": "BotBench Companion",
+  "description": "Pilotage local des bots de test BotBench (chat, commandes, état) via 127.0.0.1. Inactif sans -Dbotbench.port.",
+  "authors": ["BotBench"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["fr.botbench.companion.BotBenchCompanion"] },
+  "depends": { "fabricloader": ">=0.16", "minecraft": ">=26.1" }
+}

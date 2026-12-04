@@ -1,0 +1,45 @@
+/* BotBench — jetons de design « Forge de nuit » (Wantre × atelier voxel) */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/BricolageGrotesque-var.woff2") format("woff2");
+  font-weight: 200 800; font-stretch: 75% 100%; font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-var.woff2") format("woff2");
+  font-weight: 100 800; font-display: block;
+}
+:root {
+  color-scheme: dark;
+  /* charbon → crème */
+  --coal: #0B0705; --soot: #120C09; --panel: #18110D; --surface: #221913; --surface-2: #2D221B; --surface-3: #3A2D24;
+  --cream: #FFF2DF; --text: #FFF2DF; --text-2: #D9CCBB; --text-3: #A89A89;
+  --line: rgba(255, 242, 223, .08); --line-2: rgba(255, 242, 223, .14); --line-3: rgba(255, 242, 223, .24);
+  /* braise + états */
+  --ember: #FF7A33; --ember-hi: #FF9A5C; --ember-lo: #C9541B; --ember-ink: #1F0E04; --ember-wash: rgba(255, 122, 51, .12);
+  --moss: #8FD18A; --moss-wash: rgba(143, 209, 138, .12);
+  --amber: #F3B53F; --amber-wash: rgba(243, 181, 63, .12);
+  --garnet: #FF7A6E; --garnet-wash: rgba(255, 107, 94, .12);
+  --lapis: #9CBEFF; --lapis-wash: rgba(138, 180, 255, .12);
+  /* typo */
+  --font: "Bricolage Grotesque", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 13.5px; --fs-lg: 15px; --fs-xl: 18px;
+  /* espace (base 4) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+  --ctl-h: 30px; --ctl-h-sm: 26px;
+  /* ombres */
+  --sh-pop: 0 18px 40px -12px rgba(0, 0, 0, .7), 0 0 0 1px var(--line-2);
+  --sh-panel: inset 0 1px 0 rgba(255, 242, 223, .05), 0 1px 0 rgba(0, 0, 0, .4);
+  --focus: 0 0 0 2px var(--coal), 0 0 0 4px var(--ember-hi);
+  /* mouvement */
+  --ease: cubic-bezier(.22, .8, .24, 1); --ease-in: cubic-bezier(.5, 0, .75, 0);
+  --t-fast: 120ms; --t: 180ms; --t-slow: 260ms;
+  /* mise en page */
+  --titlebar-h: 38px; --toolbar-h: 54px; --status-h: 26px;
+  --split-x: 47%; --dock-h: 248px; --head-h: 54px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; }
+}

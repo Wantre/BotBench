@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BotBench</AssemblyName>
+    <RootNamespace>BotBench</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>BotBench</Product>
+    <Description>Lanceur de bots de test Minecraft (comptes hors ligne)</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <ApplicationIcon>..\branding\botbench.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <EmbeddedResource Include="..\ui\**\*" Exclude="..\ui\captures\**;..\ui\**\*.md" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\branding\botbench.ico" LogicalName="botbench.ico" />
+    <EmbeddedResource Include="..\companion\botbench-companion.jar" LogicalName="botbench-companion.jar" Condition="Exists('..\companion\botbench-companion.jar')" />
+  </ItemGroup>
+
+  <!-- WinForms seulement : l'assembly WPF du paquet WebView2 n'est pas utilisée (évite l'avertissement MSB3277) -->
+  <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

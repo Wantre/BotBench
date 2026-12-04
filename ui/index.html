@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src 'self'">
+<title>BotBench</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#bots-grid">Aller à la liste des bots</a>
+<div class="window" id="window">
+
+  <header class="chrome">
+  <!-- ================= barre de titre (zone draggable) ================= -->
+  <div class="titlebar" data-drag>
+    <div class="brand" data-drag>
+      <img src="assets/logo.svg" alt="" width="22" height="22">
+      <h1 class="brand-name">BotBench</h1>
+    </div>
+    <nav class="menubar" role="menubar" aria-label="Menu principal" id="menubar"></nav>
+    <div class="title-mid" data-drag>
+      <span class="title-sub">Bots de test Minecraft, hors ligne</span>
+      <span class="demo-badge" id="demo-badge" hidden>Mode démo</span>
+    </div>
+    <div class="winctl">
+      <button class="wbtn" data-action="window.minimize" aria-label="Réduire"><svg class="i"><use href="#i-min"/></svg></button>
+      <button class="wbtn" data-action="window.maximize" aria-label="Agrandir" id="btn-max"><svg class="i"><use href="#i-max"/></svg></button>
+      <button class="wbtn close" data-action="window.close" aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+
+  <!-- ================= barre d'outils ================= -->
+  <div class="toolbar" role="toolbar" aria-label="Serveur et lancement" id="toolbar">
+    <div class="tb-group tb-server" role="group" aria-label="Serveur">
+      <label class="tb-label" for="server-input">Serveur</label>
+      <div class="combo" id="server-combo">
+        <input id="server-input" class="input mono" role="combobox" aria-expanded="false" aria-controls="server-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="hôte:port" aria-describedby="server-status-text">
+        <button class="combo-btn" tabindex="-1" aria-label="Serveurs enregistrés" data-combo-toggle><svg class="i"><use href="#i-chevron"/></svg></button>
+        <ul class="listbox" role="listbox" id="server-list" aria-label="Serveurs enregistrés" hidden></ul>
+      </div>
+      <button class="btn ghost" data-cmd="server.ping" data-tip="Ping (F5)"><svg class="i"><use href="#i-ping"/></svg><span class="lbl">Ping</span></button>
+      <button class="btn ghost" data-cmd="server.detect" data-tip="Détecter la version du serveur et l’appliquer au profil (Ctrl+D)" aria-label="Détecter la version"><svg class="i"><use href="#i-detect"/></svg><span class="lbl">Détecter</span></button>
+      <button class="btn ghost icon" data-cmd="server.save" aria-label="Enregistrer le serveur" data-tip="Enregistrer le serveur"><svg class="i"><use href="#i-save"/></svg></button>
+      <button class="btn ghost icon" data-cmd="server.remove" aria-label="Retirer le serveur" data-tip="Retirer de la liste"><svg class="i"><use href="#i-unsave"/></svg></button>
+      <button class="srv-status" id="server-status" aria-haspopup="dialog" aria-expanded="false" aria-controls="server-pop" data-state="idle">
+        <span class="dot" aria-hidden="true"></span><span id="server-status-text">Pas encore pingé</span>
+      </button>
+      <div class="popover" id="server-pop" role="dialog" aria-label="Détails du serveur" hidden></div>
+    </div>
+    <div class="tb-group tb-launch" role="group" aria-label="Lancement des bots">
+      <button class="btn primary" data-cmd="bot.launchChecked" data-tip="Lancer les bots cochés (Ctrl+Entrée)"><svg class="i"><use href="#i-play"/></svg><span class="lbl">Lancer les cochés</span></button>
+      <button class="btn" data-cmd="bot.launchAll" data-tip="Lancer tous les bots (Ctrl+Maj+Entrée)"><svg class="i"><use href="#i-playAll"/></svg><span class="lbl">Lancer tous</span></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button class="btn" data-cmd="bot.stopSelected" data-tip="Arrêter la sélection (Ctrl+.)" aria-label="Arrêter la sélection"><svg class="i"><use href="#i-stop"/></svg><span class="lbl">Arrêter</span></button>
+      <button class="btn danger" data-cmd="bot.stopAll" data-tip="Arrêter tous les bots (Ctrl+Maj+.)"><svg class="i"><use href="#i-stopAll"/></svg><span class="lbl">Arrêter tout</span></button>
+    </div>
+    <div class="tb-group tb-comp">
+      <label class="switch" data-tip="Le mod compagnon permet le pilotage : chat, commandes, état, capture">
+        <input type="checkbox" role="switch" id="companion" checked>
+        <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+        <span class="switch-lbl">Mod compagnon<small>pilotage</small></span>
+      </label>
+    </div>
+  </div>
+  </header>
+
+  <!-- ================= espace de travail ================= -->
+  <main class="workspace" id="workspace">
+    <section class="panel bots" aria-labelledby="bots-title" id="bots-panel">
+      <img class="decor d-block-ember" src="assets/block-ember.svg" alt="" aria-hidden="true">
+      <header class="panel-head">
+        <div class="ph-title">
+          <h2 id="bots-title">Comptes bots</h2>
+          <span class="ph-sub">Hors ligne, UUID OfflinePlayer</span>
+        </div>
+        <div class="ph-actions" role="toolbar" aria-label="Gestion des comptes">
+          <button class="btn sm" data-cmd="bot.add" data-tip="Ajouter un bot (Ctrl+N)"><svg class="i"><use href="#i-botAdd"/></svg><span class="lbl">Ajouter</span></button>
+          <button class="btn sm" data-cmd="bot.batch" data-tip="Créer Bot1..N (Ctrl+Maj+N)"><svg class="i"><use href="#i-batch"/></svg><span class="lbl">Lot Bot1..N</span></button>
+          <button class="btn sm ghost icon" data-cmd="bot.rename" aria-label="Renommer" data-tip="Renommer (F2)" data-needs="one"><svg class="i"><use href="#i-edit"/></svg></button>
+          <button class="btn sm ghost icon" data-cmd="bot.openFolder" aria-label="Dossier du bot" data-tip="Ouvrir le dossier du bot" data-needs="one"><svg class="i"><use href="#i-folder"/></svg></button>
+          <button class="btn sm ghost icon danger-text" data-cmd="bot.delete" aria-label="Supprimer" data-tip="Supprimer (Suppr)" data-needs="some"><svg class="i"><use href="#i-trash"/></svg></button>
+        </div>
+      </header>
+      <div class="grid-wrap" id="bots-wrap">
+        <table class="grid" id="bots-grid" role="grid" aria-labelledby="bots-title" aria-multiselectable="true" tabindex="0">
+          <thead>
+            <tr>
+              <th class="c-check" scope="col"><span class="sr">Coché</span></th>
+              <th class="c-bot" scope="col">Bot</th>
+              <th class="c-state" scope="col">État</th>
+              <th class="c-proc" scope="col">PID · port</th>
+              <th class="c-pos" scope="col">Position</th>
+            </tr>
+          </thead>
+          <tbody id="bots-body"></tbody>
+        </table>
+        <div class="empty" id="bots-empty" hidden>
+          <img src="assets/bot-sleep.svg" alt="" width="104" height="72">
+          <p class="empty-title">Aucun bot pour l’instant</p>
+          <p class="empty-text">Créez un compte, ou générez Bot1 à Bot4 d’un coup.</p>
+          <div class="row-gap"><button class="btn sm primary" data-cmd="bot.add">Ajouter un bot</button><button class="btn sm" data-cmd="bot.batch">Lot Bot1..N</button></div>
+        </div>
+      </div>
+      <footer class="panel-foot">
+        <button class="btn sm ghost" data-cmd="bot.checkAll" data-tip="Tout cocher (Ctrl+A)"><span class="cbx" id="checkall-box" aria-hidden="true" aria-checked="false"></span><span class="lbl" id="checkall-lbl">Tout cocher</span></button>
+        <div class="assign" role="group" aria-label="Profil du compte">
+          <span class="tb-label" id="assign-lbl">Profil</span>
+          <div class="select" id="assign-select" data-labelledby="assign-lbl"></div>
+          <button class="btn sm" data-cmd="bot.assignProfile" data-needs="some">Appliquer</button>
+        </div>
+        <span class="sel-info" id="sel-info" aria-live="polite"></span>
+      </footer>
+    </section>
+
+    <div class="splitter v" id="split-x" role="separator" aria-orientation="vertical" aria-label="Largeur du panneau des bots" tabindex="0" aria-valuemin="30" aria-valuemax="65" aria-valuenow="47"></div>
+
+    <section class="panel side" aria-label="Profil, réglages et aperçu" id="side-panel">
+      <img class="decor d-bot-sit" src="assets/bot-sit.svg" alt="" aria-hidden="true">
+      <div class="tabs" role="tablist" aria-label="Panneau de droite" id="side-tabs">
+        <button role="tab" id="tab-profile" aria-controls="pane-profile" aria-selected="true"><svg class="i"><use href="#i-cube"/></svg>Profil de jeu &amp; mods</button>
+        <button role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-gear"/></svg>Réglages</button>
+        <button role="tab" id="tab-preview" aria-controls="pane-preview" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-image"/></svg>Aperçu</button>
+      </div>
+
+      <!-- ---- Profil de jeu & mods ---- -->
+      <div class="pane" role="tabpanel" id="pane-profile" aria-labelledby="tab-profile">
+        <div class="prof-row">
+          <span class="tb-label" id="profile-lbl">Profil</span>
+          <div class="select wide" id="profile-select" data-labelledby="profile-lbl"></div>
+          <div class="row-gap">
+            <button class="btn sm ghost" data-cmd="profile.new"><svg class="i"><use href="#i-plus"/></svg><span class="lbl">Nouveau</span></button>
+            <button class="btn sm ghost icon" data-cmd="profile.rename" aria-label="Renommer le profil" data-tip="Renommer le profil"><svg class="i"><use href="#i-edit"/></svg></button>
+            <button class="btn sm ghost icon danger-text" data-cmd="profile.delete" aria-label="Supprimer le profil" data-tip="Supprimer le profil"><svg class="i"><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <div class="card version-card">
+          <div class="vrow">
+            <label class="f-lbl" for="mc-input">Minecraft</label>
+            <div class="combo sm" id="mc-combo">
+              <input id="mc-input" class="input mono" role="combobox" aria-expanded="false" aria-controls="mc-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+              <button class="combo-btn" tabindex="-1" aria-label="Versions de Minecraft" data-combo-toggle><svg class="i"><use href="#i-chevron"/></svg></button>
+              <ul class="listbox" role="listbox" id="mc-list" aria-label="Versions de Minecraft" hidden></ul>
+            </div>
+            <label class="check sm"><input type="checkbox" id="snapshots"><span class="box" aria-hidden="true"></span>Snapshots</label>
+            <button class="btn prepare" data-cmd="profile.prepare" id="btn-prepare" data-tip="Télécharger et vérifier Minecraft, le loader et Java (Ctrl+P)"><svg class="i"><use href="#i-download"/></svg><span class="lbl">Préparer</span></button>
+          </div>
+          <div class="vrow">
+            <span class="f-lbl" id="loader-lbl">Loader</span>
+            <div class="seg" role="radiogroup" aria-labelledby="loader-lbl" id="loader-seg"></div>
+            <label class="f-lbl lv-lbl" for="lv-input">Version</label>
+            <div class="combo sm" id="lv-combo">
+              <input id="lv-input" class="input mono" role="combobox" aria-expanded="false" aria-controls="lv-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="dernière stable">
+              <button class="combo-btn" tabindex="-1" aria-label="Versions du loader" data-combo-toggle><svg class="i"><use href="#i-chevron"/></svg></button>
+              <ul class="listbox" role="listbox" id="lv-list" aria-label="Versions du loader" hidden></ul>
+            </div>
+          </div>
+        </div>
+        <div class="dl" id="dl" hidden aria-live="polite"></div>
+
+        <div class="mods" id="mods">
+          <div class="mods-head">
+            <h3 id="mods-title">Mods du profil <span class="count" id="mods-count"></span></h3>
+            <span class="hint"><span class="hint-long">Partagés par les bots du profil. </span>Décocher = <code>.jar.disabled</code></span>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <img class="decor d-ore" src="assets/ore-pile.svg" alt="" aria-hidden="true">
+            <div class="grid-wrap">
+              <table class="grid mods-grid" id="mods-grid" role="grid" aria-labelledby="mods-title" aria-multiselectable="true" tabindex="0">
+                <thead><tr><th class="c-check" scope="col"><span class="sr">Actif</span></th><th scope="col">Fichier</th><th scope="col">Mod</th><th class="c-size" scope="col">Taille</th></tr></thead>
+                <tbody id="mods-body"></tbody>
+              </table>
+              <div class="empty" id="mods-empty" hidden>
+                <img src="assets/crate.svg" alt="" width="80" height="76">
+                <p class="empty-title">Aucun mod dans ce profil</p>
+                <p class="empty-text">Glissez des fichiers .jar ici, ou copiez les mods d’un serveur.</p>
+              </div>
+            </div>
+            <div class="drop-hint" aria-hidden="true"><svg class="i"><use href="#i-upload"/></svg><span id="drop-hint-text">Déposez les .jar pour les ajouter au profil</span></div>
+          </div>
+          <div class="mods-actions" role="toolbar" aria-label="Actions sur les mods">
+            <button class="btn sm" data-cmd="mods.add"><svg class="i"><use href="#i-jarAdd"/></svg><span class="lbl">Ajouter des .jar…</span></button>
+            <button class="btn sm ghost danger-text" data-cmd="mods.remove" data-needs="mods"><svg class="i"><use href="#i-trash"/></svg><span class="lbl">Retirer</span></button>
+            <button class="btn sm ghost" data-cmd="mods.copyFromServer"><svg class="i"><use href="#i-serverCopy"/></svg><span class="lbl">Copier les mods d’un serveur…</span></button>
+            <button class="btn sm ghost icon" data-cmd="mods.openFolder" aria-label="Ouvrir le dossier des mods" data-tip="Ouvrir le dossier"><svg class="i"><use href="#i-folder"/></svg></button>
+            <button class="btn sm ghost icon" data-cmd="mods.refresh" aria-label="Actualiser la liste des mods" data-tip="Actualiser"><svg class="i"><use href="#i-refresh"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---- Réglages ---- -->
+      <div class="pane" role="tabpanel" id="pane-settings" aria-labelledby="tab-settings" hidden>
+        <form class="settings" id="settings-form" novalidate>
+          <fieldset class="set-group">
+            <legend><svg class="i"><use href="#i-monitor"/></svg>Fenêtres des bots</legend>
+            <label class="toggle-row"><span class="tr-text"><b>Bureau invisible</b><small>Recommandé : jamais de fenêtre ni de vol de focus.</small></span><input type="checkbox" role="switch" name="HiddenDesktop"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+            <div class="dep">
+              <label class="toggle-row"><span class="tr-text"><b>Réduire les fenêtres des bots</b></span><input type="checkbox" role="switch" name="Minimized"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+              <label class="toggle-row"><span class="tr-text"><b>Fenêtres en cascade</b></span><input type="checkbox" role="switch" name="Cascade"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+              <div class="num-row"><label for="set-step">Décalage de la cascade</label><div class="num"><input id="set-step" name="CascadeStep" type="number" min="0" max="400" step="10" class="input mono"><span class="unit">px</span></div></div>
+              <label class="toggle-row"><span class="tr-text"><b>Ne pas voler le focus</b><small>Fenêtres derrière, focus rendu.</small></span><input type="checkbox" role="switch" name="NoFocusSteal"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+            </div>
+            <div class="num-row size-row"><span id="size-lbl">Taille des fenêtres</span>
+              <div class="num" role="group" aria-labelledby="size-lbl"><input id="set-w" name="Width" type="number" min="320" max="3840" step="10" class="input mono" aria-label="Largeur en pixels"><span class="times" aria-hidden="true">×</span><input id="set-h" name="Height" type="number" min="240" max="2160" step="10" class="input mono" aria-label="Hauteur en pixels"><span class="unit">px</span></div></div>
+          </fieldset>
+          <fieldset class="set-group">
+            <legend><svg class="i"><use href="#i-chip"/></svg>Ressources et lancement</legend>
+            <div class="num-row"><label for="set-ram">Mémoire par bot</label>
+              <div class="ram"><input type="range" id="set-ram-range" min="512" max="8192" step="256" aria-label="Mémoire par bot, curseur" data-mirror="set-ram"><div class="num"><input id="set-ram" name="RamMb" type="number" min="512" max="32768" step="256" class="input mono"><span class="unit">Mo</span></div></div>
+            </div>
+            <div class="num-row"><label for="set-delay">Délai entre lancements</label><div class="num"><input id="set-delay" name="LaunchDelaySec" type="number" min="0" max="120" step="1" class="input mono"><span class="unit">s</span></div></div>
+            <label class="toggle-row"><span class="tr-text"><b>Réglages légers</b><small>2 chunks, 30 FPS, son coupé, pas de pause hors focus.</small></span><input type="checkbox" role="switch" name="LightOptions"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+            <div class="num-row"><label for="set-port">Port de base du compagnon</label><div class="num"><input id="set-port" name="CompanionPortBase" type="number" min="1025" max="64000" step="1" class="input mono"></div></div>
+          </fieldset>
+          <fieldset class="set-group">
+            <legend><svg class="i"><use href="#i-cup"/></svg>Java</legend>
+            <label class="toggle-row"><span class="tr-text"><b>Utiliser un Java déjà installé s’il convient</b><small>Sinon, runtime Mojang téléchargé.</small></span><input type="checkbox" role="switch" name="UseSystemJava"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+            <div class="stack-row"><label for="set-java">java.exe imposé <small>(optionnel)</small></label>
+              <div class="input-btn"><input id="set-java" name="JavaOverride" class="input mono" placeholder="C:\Program Files\Java\jdk-25\bin\javaw.exe" spellcheck="false" aria-describedby="java-err"><button type="button" class="btn sm" data-cmd="settings.browseJava">Parcourir…</button></div>
+              <p class="f-err" id="java-err" hidden></p>
+            </div>
+            <div class="stack-row"><label for="set-jvm">Arguments JVM en plus</label><input id="set-jvm" name="ExtraJvmArgs" class="input mono" placeholder="-XX:+UseZGC" spellcheck="false"></div>
+          </fieldset>
+          <fieldset class="set-group">
+            <legend><svg class="i"><use href="#i-download"/></svg>Téléchargements</legend>
+            <label class="toggle-row"><span class="tr-text"><b>Réutiliser les fichiers locaux</b><small>Copie assets et bibliothèques depuis .minecraft et le cache Loom au lieu de retélécharger.</small></span><input type="checkbox" role="switch" name="ReuseLocalFiles"><span class="track" aria-hidden="true"><span class="thumb"></span></span></label>
+          </fieldset>
+          <div class="set-foot">
+            <button type="button" class="btn sm ghost" data-cmd="settings.openData"><svg class="i"><use href="#i-folder"/></svg><span class="lbl">Ouvrir BotBench-data</span></button>
+            <span class="dirty" id="set-dirty" hidden>Modifications non enregistrées</span>
+            <button type="submit" class="btn sm primary" data-cmd="settings.save"><svg class="i"><use href="#i-check"/></svg><span class="lbl">Enregistrer les réglages</span></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ---- Aperçu ---- -->
+      <div class="pane" role="tabpanel" id="pane-preview" aria-labelledby="tab-preview" hidden>
+        <div class="preview">
+          <div class="pv-stage" id="pv-stage">
+            <div class="empty" id="pv-empty">
+              <img src="assets/block-cream.svg" alt="" width="56" height="64">
+              <p class="empty-title">Pas encore de capture</p>
+              <p class="empty-text">Le bouton Capture de la barre de pilotage demande l’image du jeu au bot, via le compagnon.</p>
+              <button class="btn sm primary" data-cmd="control.screenshot"><svg class="i"><use href="#i-camera"/></svg><span class="lbl">Capturer la cible</span></button>
+            </div>
+            <figure class="pv-figure" id="pv-figure" hidden><img id="pv-img" alt=""><figcaption id="pv-cap"></figcaption></figure>
+          </div>
+          <div class="pv-strip" id="pv-strip" role="listbox" aria-label="Captures reçues" aria-orientation="horizontal"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= consoles + pilotage ================= -->
+  <section class="dock" id="dock" aria-label="Consoles et pilotage">
+    <div class="splitter h" id="split-y" role="separator" aria-orientation="horizontal" aria-label="Hauteur des consoles" tabindex="0" aria-valuemin="120" aria-valuemax="520" aria-valuenow="248"></div>
+    <img class="decor d-torch" src="assets/torch.svg" alt="" aria-hidden="true">
+    <div class="dock-head">
+      <div class="ctabs" role="tablist" aria-label="Consoles" id="console-tabs"></div>
+      <div class="dock-tools" role="toolbar" aria-label="Outils de la console">
+        <div class="seg xs" role="radiogroup" aria-label="Niveau affiché" id="level-seg"></div>
+        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="log-filter" placeholder="Filtrer" aria-label="Filtrer les lignes"></div>
+        <button class="btn xs ghost icon" id="btn-follow" aria-pressed="true" aria-label="Suivre la fin" data-tip="Suivre la fin"><svg class="i"><use href="#i-follow"/></svg></button>
+        <button class="btn xs ghost icon" data-cmd="log.copy" aria-label="Copier la console" data-tip="Copier"><svg class="i"><use href="#i-copy"/></svg></button>
+        <button class="btn xs ghost icon" data-cmd="log.clear" aria-label="Vider la console" data-tip="Vider"><svg class="i"><use href="#i-eraser"/></svg></button>
+      </div>
+    </div>
+    <div class="console" id="console" role="log" aria-label="Journal" tabindex="0"></div>
+    <form class="pilot" id="pilot" aria-label="Pilotage des bots">
+      <div class="pilot-target">
+        <span class="tb-label" id="target-lbl">Envoyer à</span>
+        <div class="select" id="target-select" data-labelledby="target-lbl"></div>
+      </div>
+      <div class="pilot-input">
+        <input class="input" id="cmd-input" placeholder="Texte du chat, ou /commande" aria-label="Texte du chat ou commande" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn sm primary" data-cmd="control.chat" id="btn-send"><svg class="i"><use href="#i-chat"/></svg><span class="lbl">Chat</span></button>
+        <button type="button" class="btn sm" data-cmd="control.command"><svg class="i"><use href="#i-terminal"/></svg><span class="lbl">Commande</span></button>
+      </div>
+      <div class="pilot-actions" role="toolbar" aria-label="Actions de pilotage">
+        <button type="button" class="btn sm ghost" data-cmd="control.status" data-tip="État et position"><svg class="i"><use href="#i-pulse"/></svg><span class="lbl">État</span></button>
+        <button type="button" class="btn sm ghost" data-cmd="control.screenshot" data-tip="Capture du jeu"><svg class="i"><use href="#i-camera"/></svg><span class="lbl">Capture</span></button>
+        <button type="button" class="btn sm ghost" data-cmd="control.forward" data-tip="Avancer 1 s"><svg class="i"><use href="#i-forward"/></svg><span class="lbl">Avancer 1 s</span></button>
+        <button type="button" class="btn sm ghost" data-cmd="control.jump" data-tip="Sauter"><svg class="i"><use href="#i-jump"/></svg><span class="lbl">Sauter</span></button>
+        <button type="button" class="btn sm ghost" data-cmd="control.closeScreen" data-tip="Fermer l’écran ouvert"><svg class="i"><use href="#i-closeScreen"/></svg><span class="lbl">Fermer l’écran</span></button>
+        <button type="button" class="btn sm ghost danger-text" data-cmd="control.disconnect" data-tip="Déconnecter du serveur"><svg class="i"><use href="#i-plug"/></svg><span class="lbl">Déconnecter</span></button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="statusbar">
+    <span class="st-msg" id="st-msg" role="status">Prêt.</span>
+    <div class="st-progress" id="st-progress" hidden><div class="bar"><span id="st-bar"></span></div><span class="mono" id="st-count"></span></div>
+    <span class="st-grow"></span>
+    <span class="st-item" id="st-bots"></span>
+    <span class="st-item" id="st-comp"></span>
+    <span class="st-item mono" id="st-root">C:\BotBench</span>
+  </footer>
+</div>
+
+<div class="menu-layer" id="menu-layer"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-desc"></dialog>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
